@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幸運十格轉盤</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f7f9fa;
+        }
+
+        /* 轉盤容器 */
+        .wheel-container {
+            position: relative;
+            width: 350px;
+            height: 350px;
+            margin-bottom: 20px;
+        }
+
+        /* 轉盤本體 */
+        .wheel {
+            position: relative;
+            /* 讓內部的圖案可以相對於轉盤定位 */
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 5px solid #333;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            background: conic-gradient(#ffffff 0deg 36deg,
+                    #ffadad 36deg 72deg,
+                    #fdffb6 72deg 108deg,
+                    #caffbf 108deg 144deg,
+                    #9bf6ff 144deg 180deg,
+                    #de5721 180deg 216deg,
+                    #ffadad 216deg 252deg,
+                    #fdffb6 252deg 288deg,
+                    #caffbf 288deg 324deg,
+                    #9bf6ff 324deg 360deg);
+            transition: transform 4s cubic-bezier(0.1, 0.8, 0.3, 1);
+            overflow: hidden;
+            /* 防止內容超出轉盤 */
+        }
+
+        /* === 新增：轉盤內圖案的共用樣式 === */
+        /* 轉盤內所有內容（圖片或文字）的共用基本設定 */
+        .wheel-icon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50px;
+            /* 設定一個固定的寬度容器 */
+            height: 50px;
+            /* 設定一個固定的高度容器 */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            /* 文字大小 */
+            font-weight: bold;
+            color: #333;
+            transform-origin: center center;
+        }
+
+        /* 如果內部有放 <img> 標籤，確保圖片不會超出容器並保持比例 */
+        .wheel-icon img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* === 十格中心點定位 (每格遞增 36 度) === */
+
+        /* 第 1 格（0° ~ 36°）-> 白色 */
+        .icon-slot-1 {
+            transform: translate(-50%, -50%) rotate(18deg) translateY(-110px);
+        }
+
+        /* 第 2 格（36° ~ 72°）-> 粉紅 */
+        .icon-slot-2 {
+            transform: translate(-50%, -50%) rotate(54deg) translateY(-110px) rotate(90deg);
+        }
+
+        /* 第 3 格（72° ~ 108°）-> 淡黃 */
+        .icon-slot-3 {
+            transform: translate(-50%, -50%) rotate(90deg) translateY(-110px) rotate(90deg);
+        }
+
+        /* 第 4 格（108° ~ 144°）-> 淡綠 */
+        .icon-slot-4 {
+            transform: translate(-50%, -50%) rotate(126deg) translateY(-110px) rotate(90deg);
+        }
+
+        /* 第 5 格（144° ~ 180°）-> 淺藍 */
+        .icon-slot-5 {
+            transform: translate(-50%, -50%) rotate(162deg) translateY(-110px) rotate(90deg);
+        }
+
+        /* 第 6 格（180° ~ 216°）-> 深橘 (文字改白色較顯眼) */
+        .icon-slot-6 {
+            transform: translate(-50%, -50%) rotate(198deg) translateY(-110px) rotate(90deg);
+            color: #fff;
+        }
+
+        /* 第 7 格（216° ~ 252°）-> 粉紅 */
+        .icon-slot-7 {
+            transform: translate(-50%, -50%) rotate(234deg) translateY(-110px) rotate(90deg);
+        }
+
+        /* 第 8 格（252° ~ 288°）-> 淡黃 */
+        .icon-slot-8 {
+            transform: translate(-50%, -50%) rotate(270deg) translateY(-110px) rotate(90deg);
+        }
+
+        /* 第 9 格（288° ~ 324°）-> 淡綠 */
+        .icon-slot-9 {
+            transform: translate(-50%, -50%) rotate(306deg) translateY(-110px) rotate(90deg);
+        }
+
+        /* 第 10 格（324° ~ 360°）-> 淺藍 */
+        .icon-slot-10 {
+            transform: translate(-50%, -50%) rotate(342deg) translateY(-110px) rotate(90deg);
+        }
+
+        /* 頂部指針 */
+        .pointer {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #ff4757;
+            z-index: 10;
+        }
+
+        /* 抽獎按鈕 */
+        .spin-btn {
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: #ff4757;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .spin-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wheel-container">
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel">
+            <div class="wheel-icon icon-slot-1">
+                <img src="./nlpi.png" alt="大獎" title="恭喜抽到大獎">
+            </div>
+            <div class="wheel-icon icon-slot-2">A</div>
+            <div class="wheel-icon icon-slot-3">B</div>
+            <div class="wheel-icon icon-slot-4">C</div>
+            <div class="wheel-icon icon-slot-5">D</div>
+            <div class="wheel-icon icon-slot-6">E</div>
+            <div class="wheel-icon icon-slot-7">A</div>
+            <div class="wheel-icon icon-slot-8">B</div>
+            <div class="wheel-icon icon-slot-9">C</div>
+            <div class="wheel-icon icon-slot-10">D</div>
+        </div>
+    </div>
+    </div>
+
+    <button class="spin-btn" id="spinBtn">開始抽獎</button>
+
+    <script>
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        spinBtn.addEventListener('click', () => {
+            if (isSpinning) return;
+            isSpinning = true;
+
+            const randomDegree = Math.floor(Math.random() * 360);
+            currentRotation += 1800 + randomDegree;
+
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+
+            wheel.addEventListener('transitionend', () => {
+                isSpinning = false;
+            }, { once: true });
+        });
+    </script>
+
+</body>
+
+</html>
